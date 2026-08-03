@@ -1,0 +1,18 @@
+# Core scientific stack
+numpy
+pandas
+scipy
+matplotlib
+
+# Geospatial / raster processing
+rasterio
+GDAL          # often easier to install via conda: `conda install -c conda-forge gdal`
+whitebox      # DEM terrain analysis (wetness index, etc.)
+
+# Machine learning
+scikit-learn
+xgboost
+torch         # LSTM / GRU / ConvLSTM / fusion network models
+
+# Utilities
+psutil
