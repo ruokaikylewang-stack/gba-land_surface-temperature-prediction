@@ -19,5 +19,8 @@ data/processed/*
 .env
 config.yaml
 
+models/
+
 Thumbs.db
 desktop.ini
+~$*

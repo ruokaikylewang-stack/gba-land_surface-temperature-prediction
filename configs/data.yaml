@@ -1,0 +1,14 @@
+# Paths are resolved relative to the project root (src/gba_lst/config.py::PROJECT_ROOT).
+lst_path: data/processed/lst_list.npy
+feature_path: data/processed/feature_list.npy
+normalized_feature_path: data/processed/normalized_feature_list.npy
+landmask_path: data/interim/landmask.npy
+time_path: data/processed/time_list.npy
+
+window_length: 12
+
+# Sample-index boundaries (see src/gba_lst/data/splits.py for the full
+# explanation). 276 months total (2002-01..2024-12) => 264 windowed samples.
+train_end: 192   # samples [0, 192)   -> targets 2003-01..2018-12
+val_end: 216     # samples [192, 216) -> targets 2019-01..2020-12
+test_end: 264    # samples [216, 264) -> targets 2021-01..2024-12

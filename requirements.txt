@@ -1,18 +1,19 @@
-# Core scientific stack
-numpy
-pandas
-scipy
-matplotlib
+# Pinned to what's actually verified working in this project (see pyproject.toml
+# for the same list used by `pip install -e .`). GDAL is often easier to get
+# via conda: `conda install -c conda-forge gdal`.
 
-# Geospatial / raster processing
-rasterio
-GDAL          # often easier to install via conda: `conda install -c conda-forge gdal`
-whitebox      # DEM terrain analysis (wetness index, etc.)
+numpy==1.26.4
+pandas==2.2.2
+scipy==1.13.1
+matplotlib==3.10.0
 
-# Machine learning
-scikit-learn
-xgboost
-torch         # LSTM / GRU / ConvLSTM / fusion network models
+rasterio==1.5.0
+GDAL==3.12.4
+whitebox==2.3.6
 
-# Utilities
-psutil
+scikit-learn==1.5.1
+xgboost==3.3.0
+torch==2.7.1
+
+pyyaml==6.0.1
+psutil==5.9.0

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gba-lst"
+version = "0.1.0"
+description = "Greater Bay Area land surface temperature modeling pipeline"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy==1.26.4",
+    "pandas==2.2.2",
+    "scipy==1.13.1",
+    "matplotlib==3.10.0",
+    "rasterio==1.5.0",
+    "gdal==3.12.4",
+    "whitebox==2.3.6",
+    "scikit-learn==1.5.1",
+    "xgboost==3.3.0",
+    "torch==2.7.1",
+    "pyyaml==6.0.1",
+    "psutil==5.9.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==7.4.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
