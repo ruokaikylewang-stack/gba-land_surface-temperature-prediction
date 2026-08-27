@@ -2,13 +2,19 @@
 # src/gba_lst/features/feature_dataset.py) + raw LST per month, 12-month
 # window. Uses the chunked pixel loader (data/datasets.py) since the
 # flattened full-feature training array doesn't fit in RAM at once.
+#
+# hidden_size 64->96 and residual: true (2026-08-19 cloud retrain) -- this
+# is what actually produced the current models/lstm_full/best_model.pt
+# (R²=0.840, see docs/模型评估报告.md §3.5); kept in sync here so
+# re-running `train.py --config` against this file reproduces it.
 name: lstm
 kind: torch_pixel
 feature_mode: full_feature
 params:
   input_size: 22
-  hidden_size: 64
+  hidden_size: 96
   num_layers: 2
+  residual: true
 train:
   batch_size: 4096
   epochs: 100

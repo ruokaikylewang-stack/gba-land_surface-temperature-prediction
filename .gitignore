@@ -10,12 +10,6 @@ data/processed/*
 !data/interim/.gitkeep
 !data/processed/.gitkeep
 
-*.tif
-*.tiff
-*.nc
-*.hdf
-*.h5
-
 .env
 config.yaml
 

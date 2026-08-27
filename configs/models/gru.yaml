@@ -1,10 +1,15 @@
+# hidden_size 64->96 and residual: true (2026-08-19 cloud retrain) -- this
+# is what actually produced the current models/gru/best_model.pt
+# (R²=0.854, see docs/模型评估报告.md §3.3); kept in sync here so
+# re-running `train.py --config` against this file reproduces it.
 name: gru
 kind: torch_pixel
 feature_mode: lst_only
 params:
   input_size: 1
-  hidden_size: 64
+  hidden_size: 96
   num_layers: 2
+  residual: true
 train:
   batch_size: 4096
   epochs: 100

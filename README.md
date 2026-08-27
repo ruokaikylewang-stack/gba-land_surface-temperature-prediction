@@ -25,6 +25,7 @@ scripts/
   train.py          python scripts/train.py --config configs/models/xxx.yaml
   evaluate.py        python scripts/evaluate.py --run-dir models/xxx
   show_results.py    python scripts/show_results.py --run-dir models/xxx
+  detect_anomalies.py  python scripts/detect_anomalies.py --run-dir models/xxx（热异常检测，见下方）
 models/         训练产物：每个 run 一个子目录（best_model.pt/model.joblib + config_used.yaml + metrics.json）
 tests/          针对数据管道/划分逻辑/评估指标的单元测试（合成数据，秒级运行）
 ```
@@ -105,6 +106,35 @@ pytest tests/
 每次训练会在 `models/<config-stem>/` 下写入 `best_model.pt`（或 `model.joblib`）、`last_model.pt`（deep-learning 模型）、
 `config_used.yaml`（实际使用的配置，便于复现）、`metrics.json`（test 集指标 + persistence/climatology 基线对比），
 并把一行结果 upsert 进 `outputs/tables/model_comparison.csv`。
+
+## 热异常检测（scripts/detect_anomalies.py）
+
+实现 PRD `docs/算法需求文档(PRD).md` §4.4.1（检测算法）+ §4.4.2（时空分布特征分析）；§4.4.3（成因分析）/ §4.4.4（典型案例分析）尚未实现。
+
+```bash
+python scripts/detect_anomalies.py --run-dir models/linear_regression
+python scripts/detect_anomalies.py --run-dir models/fusion_st_afn_full_v2_mitrimmed
+python scripts/detect_anomalies.py --run-dir models/linear_regression --n-sigma 2   # 更宽松的阈值，探索性用
+```
+
+只接了 `sklearn` 和 `torch_grid` 两种模型（当前唯一用到的两个模型分别是这两种），`torch_pixel` 未实现，传入会直接报 `NotImplementedError`。
+
+逻辑：在 test 集（2021-01–2024-12，48 个连续月）上重建预测网格，计算残差（实际 LST − 预测 LST，注意与 `metrics.json` 里 `bias` 字段符号相反——那里是 预测−实际），用一个**全局**阈值（`mean + n_sigma * std`，跨所有陆地像元、所有 test 月份合并计算，而不是逐像元各自的阈值；`n_sigma` 默认 3，对应 PRD 的"3σ 原则"）判定异常，再筛出连续 ≥3 个月都异常的像元作为"持续异常"（"tracked"，区别于逐月独立判定的"raw"）。产出：
+
+```
+outputs/anomaly/<run_name>/residual.tif                    （48 波段，float32，与阈值无关，只算一次并缓存复用）
+outputs/anomaly/<run_name>/anomaly_raw_<n>sigma.tif         （48 波段，uint8 0/1）
+outputs/anomaly/<run_name>/anomaly_tracked_<n>sigma.tif     （48 波段，uint8 0/1）
+outputs/tables/anomaly_{monthly,by_year,by_season}_<run_name>_<n>sigma.csv   （含逐月/年/季节的 Moran's I 空间自相关指数）
+outputs/figures/<run_name>/anomaly_trend_{raw,tracked}_<n>sigma.png          （raw 和 tracked 数量级差 2-3 个数量级，分开两张图，不共用 y 轴）
+outputs/figures/<run_name>/anomaly_frequency_map_<n>sigma.png
+```
+
+已知的坑，用之前建议先看一遍：
+
+- **torch_grid 模型的"持续异常"像元里，落在模型输入裁剪网格边缘的会被单独标红**（`anomaly_frequency_map` 图例："on model input crop edge -- likely CNN padding artifact"）——CNN 在网格边界外是零填充，预测常年在边缘失真，一个刚好卡在 `windowing.landmask_bbox` 边界上的"持续异常"更可能是这个人为效应而不是真实信号（`fusion_st_afn_full_v2_mitrimmed` 的实测：8 个持续异常像元里 3 个、且是频次最高的那个，正好卡在裁剪网格第 0 行）。这个标注只对 `torch_grid` 生效（`flag_crop_edge` 参数），sklearn/torch_pixel 没有裁剪网格、没有卷积，不存在这个机制，不会被误标。
+- **全局阈值是刻意选择，不是唯一合理解读**：PRD 原文"阈值=残差均值+3×残差标准差"没写清楚是全局还是逐像元。用全局阈值的副作用是，某个地物类型如果存在系统性偏差（比如某模型对建成区常年预测偏低），会在异常统计里显得"异常率更高"，但那其实是偏差不是波动——这是留给后续成因分析（PRD §4.4.3）的一个真实混淆因素，不是本模块的 bug。
+- **本机跑 `fusion_st_afn_full_v2_mitrimmed`（19 通道全特征网格模型）时观察到这个 Python 进程有一个约 9.6GB 的硬性内存上限**，明显低于系统报告的"可用内存"（本机 33GB，当时可用 17GB）——原因未知（该环境某种进程级限制），`full_feature_grid_predict` 因此改成一次只构建一小批（默认 8 个）test 样本的输入张量、算完立刻显式 `del` + `gc.collect()`，而不是像 `scripts/train.py` 的对应逻辑那样一次性把整个 test 集（约 5.3GB）搬进内存。如果在别的机器上跑遇到类似 `MemoryError`，先怀疑这个上限而不是真的没内存。
 
 ## 已知设计取舍 / 后续可做
 

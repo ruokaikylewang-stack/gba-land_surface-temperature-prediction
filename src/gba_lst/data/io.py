@@ -18,9 +18,13 @@ def load_lst(cfg: DataConfig) -> np.ndarray:
     return np.load(cfg.resolve("lst_path"))
 
 
-def load_normalized_features(cfg: DataConfig) -> np.ndarray:
-    """(n_months, H, W, C) float32 array, already standardized upstream."""
-    return np.load(cfg.resolve("normalized_feature_path"))
+def load_normalized_features(cfg: DataConfig, mmap_mode: str | None = None) -> np.ndarray:
+    """(n_months, H, W, C) float32 array, already standardized upstream.
+    ``mmap_mode="r"`` reads windows off disk on demand instead of loading the
+    full ~4.9GB array into RAM -- worth it for callers (e.g.
+    scripts/detect_anomalies.py) that only ever touch a handful of windows
+    at a time on a memory-constrained machine."""
+    return np.load(cfg.resolve("normalized_feature_path"), mmap_mode=mmap_mode)
 
 
 def load_time(cfg: DataConfig) -> np.ndarray:
