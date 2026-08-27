@@ -1,0 +1,6 @@
+# Baseline. Consumes normalized_feature_list.npy directly (per-month
+# features -> that month's LST), no windowing.
+name: linear_regression
+kind: sklearn
+feature_mode: full_feature
+params: {}

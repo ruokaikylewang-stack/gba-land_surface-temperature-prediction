@@ -1,0 +1,18 @@
+# Full-feature GRU: 22-channel FULL_FEATURE_CHANNELS subset (see
+# src/gba_lst/features/feature_dataset.py) + raw LST per month, 12-month
+# window. Uses the chunked pixel loader (data/datasets.py) since the
+# flattened full-feature training array doesn't fit in RAM at once.
+name: gru
+kind: torch_pixel
+feature_mode: full_feature
+params:
+  input_size: 22
+  hidden_size: 16
+  num_layers: 2
+train:
+  batch_size: 4096
+  epochs: 200
+  lr: 0.001
+  patience: 20
+  seed: 42
+  pixel_chunk_size: 8000

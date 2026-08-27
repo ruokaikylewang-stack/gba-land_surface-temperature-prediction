@@ -1,0 +1,19 @@
+# Fully convolutional -- no dense layers, so it needs no fixed input_h/w.
+name: convlstm
+kind: torch_grid
+feature_mode: lst_only
+params:
+  input_dim: 1
+  hidden_dim: 16
+  kernel_size: 3
+  num_layers: 2
+train:
+  batch_size: 8
+  # ~15min/epoch unoptimized (sequential 12-step recurrence over a 292x445
+  # grid) -- epochs/patience trimmed from 100/15 to keep a full run bounded
+  # to a few hours; amp enabled to help. Raise both back for a longer run.
+  epochs: 30
+  lr: 0.001
+  patience: 8
+  seed: 42
+  amp: true

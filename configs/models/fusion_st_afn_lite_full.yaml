@@ -1,0 +1,31 @@
+# ST_AFN_Lite: parameter-light variant of ST_AFN (src/gba_lst/models/fusion.py),
+# tried after v1/v2/v3 of fusion_st_afn_full plateaued around rmse=1.68-1.77
+# (v2 best: rmse=1.6798, r2=0.8831 -- see outputs/tables/model_comparison.csv)
+# and v3's batch_size/lr change made things worse rather than better. Working
+# hypothesis: ST_AFN's two stacked transformer stacks (windowed spatial
+# attention + temporal attention, 2 layers each) have too many parameters
+# for only 192 (heavily overlapping) 12-month training windows to fit well.
+# ST_AFN_Lite drops windowed spatial attention entirely and replaces temporal
+# attention with a single learned softmax-weighted average over time
+# (AdditiveTemporalPool) -- same CNN encoder / U-Net decoder backbone as v2,
+# so this isolates "less transformer capacity" as the only real change.
+# in_channels/cnn_hidden/cnn_out/train settings copied from v2 (the best
+# result so far) to keep the comparison apples-to-apples.
+name: fusion_st_afn_lite
+kind: torch_grid
+feature_mode: full_feature
+params:
+  in_channels: 22
+  cnn_hidden: 16
+  cnn_out: 32
+  dropout: 0.15
+  output_h: 292
+  output_w: 445
+  max_len: 12
+train:
+  batch_size: 4
+  epochs: 300
+  lr: 0.001
+  patience: 50
+  seed: 42
+  amp: true

@@ -1,0 +1,34 @@
+# v3: builds on v2 (rmse=1.6798, r2=0.8831 -- see outputs/tables/model_comparison.csv),
+# which fixed the encoder-capacity bottleneck (cnn_hidden/cnn_out doubled) and
+# gave early stopping more room (patience 30->50, best epoch landed at 80/300).
+# This round targets gradient-noise: batch_size=4 means only 48 steps/epoch
+# over the 192-sample train split, quite noisy. Bumping to 8 halves the step
+# count per epoch but each step averages over more samples; lr nudged up
+# (not fully doubled -- Adam's adaptive scaling already absorbs some of the
+# batch-size-vs-lr relationship SGD needs strictly) to compensate for the
+# coarser update cadence. Everything else kept identical to v2 to keep this
+# round's result attributable to the batch_size/lr change alone.
+name: fusion_st_afn
+kind: torch_grid
+feature_mode: full_feature
+params:
+  in_channels: 22
+  cnn_hidden: 16
+  cnn_out: 32
+  window_h: 8
+  window_w: 8
+  window_num_heads: 4
+  window_num_layers: 2
+  temporal_d_model: 16
+  temporal_nhead: 2
+  temporal_num_layers: 2
+  dropout: 0.15
+  output_h: 292
+  output_w: 445
+train:
+  batch_size: 8
+  epochs: 300
+  lr: 0.0015
+  patience: 50
+  seed: 42
+  amp: true

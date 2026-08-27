@@ -1,0 +1,28 @@
+# Fusion architecture (windowed spatial attention + U-Net decoder with skip
+# connections). output_h/output_w are recomputed at train time from the
+# actual land-mask bounding box (scripts/train.py) -- the values below are
+# just the historical default and are overridden before the model is built.
+name: fusion_st_afn
+kind: torch_grid
+feature_mode: lst_only
+params:
+  in_channels: 1
+  cnn_hidden: 8
+  cnn_out: 16
+  window_h: 8
+  window_w: 8
+  window_num_heads: 4
+  window_num_layers: 2
+  temporal_d_model: 16
+  temporal_nhead: 2
+  temporal_num_layers: 2
+  dropout: 0.15
+  output_h: 292
+  output_w: 445
+train:
+  batch_size: 4
+  epochs: 300
+  lr: 0.001
+  patience: 30
+  seed: 42
+  amp: true

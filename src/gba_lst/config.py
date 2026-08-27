@@ -53,9 +53,10 @@ class ModelConfig:
     # ~3-24 for 2003-2018) before feeding it into a torch_pixel model. Every
     # other full_feature channel is already either z-scored upstream or
     # naturally well-scaled (month/season code are sin() outputs in [-1,1],
-    # land-use is one-hot 0/1) -- see scripts/train.py::train_torch_pixel and
-    # configs/models/lstm_full_new2.yaml for the reasoning this was added
-    # for. A top-level field, not a `params` entry, because `params` is
+    # land-use is one-hot 0/1); the raw year code was the one outlier a
+    # torch_pixel LSTM/GRU could get thrown off by -- see
+    # scripts/train.py::train_torch_pixel. A top-level field, not a `params`
+    # entry, because `params` is
     # blindly unpacked as **kwargs into the model constructor (registry.py)
     # and this is a data-preprocessing choice, not a model architecture one.
     normalize_time_channel: bool = False

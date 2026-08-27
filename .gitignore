@@ -19,7 +19,7 @@ data/processed/*
 .env
 config.yaml
 
-models/
+/models/
 
 Thumbs.db
 desktop.ini

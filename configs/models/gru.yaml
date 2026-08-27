@@ -1,0 +1,13 @@
+name: gru
+kind: torch_pixel
+feature_mode: lst_only
+params:
+  input_size: 1
+  hidden_size: 64
+  num_layers: 2
+train:
+  batch_size: 4096
+  epochs: 100
+  lr: 0.01
+  patience: 15
+  seed: 42

@@ -57,8 +57,8 @@ def train_torch_model(
 
     ``lr_patience`` defaults to ``max(1, patience // 3)`` (unchanged
     long-standing behavior) when not given. That tie to the early-stopping
-    patience is too aggressive for noisier-training models (e.g.
-    convlstm_new's multiscale mode): a model whose val loss swings more
+    patience is too aggressive for noisier-training models (e.g. ConvLSTM's
+    multiscale mode): a model whose val loss swings more
     epoch-to-epoch triggers LR halvings much more often, and can have its
     learning rate crushed to a small fraction of the start before it's had a
     real chance to converge, well before early stopping would even trigger.

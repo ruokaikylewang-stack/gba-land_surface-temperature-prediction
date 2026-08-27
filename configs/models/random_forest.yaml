@@ -1,0 +1,20 @@
+# Trained on the FULL land-pixel training set -- but growing depth-30 trees
+# with n_jobs=-1 (24 parallel workers, each holding its own tree-building
+# buffers over 18.5M rows) hit a MemoryError in practice. max_samples=0.3
+# bootstrap-subsamples each tree the normal RF way (every tree still sees a
+# different subsample across the full 18.5M rows over the course of the
+# forest, unlike the old code's one-off 5% subsample for the whole forest),
+# and n_jobs is capped rather than unbounded, to keep peak memory bounded.
+name: random_forest
+kind: sklearn
+feature_mode: full_feature
+params:
+  n_estimators: 100
+  max_features: sqrt
+  max_depth: 30
+  min_samples_split: 5
+  min_samples_leaf: 2
+  max_samples: 0.3
+  n_jobs: 4
+  random_state: 42
+  oob_score: true

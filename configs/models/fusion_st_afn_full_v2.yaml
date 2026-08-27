@@ -1,0 +1,34 @@
+# Tuned variant of fusion_st_afn_full: the original config copied
+# fusion_st_afn's (1-channel, lst_only) capacity/patience settings verbatim
+# despite the 22x jump in input channels -- SpatialEncoder's first conv
+# compressed 22 input channels down to just 8 hidden channels immediately,
+# a likely bottleneck. First-run fusion_st_afn_full result: rmse=1.7695,
+# r2=0.8703 (see outputs/tables/model_comparison.csv), behind linear_regression
+# (rmse=1.576) and only marginally ahead of the lst_only fusion_st_afn
+# (rmse=1.844) -- this variant doubles encoder capacity and gives early
+# stopping more room (best epoch was 44/300, stopped ~74) to see whether the
+# extra feature channels can be put to better use.
+name: fusion_st_afn
+kind: torch_grid
+feature_mode: full_feature
+params:
+  in_channels: 22
+  cnn_hidden: 16
+  cnn_out: 32
+  window_h: 8
+  window_w: 8
+  window_num_heads: 4
+  window_num_layers: 2
+  temporal_d_model: 16
+  temporal_nhead: 2
+  temporal_num_layers: 2
+  dropout: 0.15
+  output_h: 292
+  output_w: 445
+train:
+  batch_size: 4
+  epochs: 300
+  lr: 0.001
+  patience: 50
+  seed: 42
+  amp: true

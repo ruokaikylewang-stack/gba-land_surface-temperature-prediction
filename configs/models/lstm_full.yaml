@@ -1,0 +1,18 @@
+# Full-feature LSTM: 22-channel FULL_FEATURE_CHANNELS subset (see
+# src/gba_lst/features/feature_dataset.py) + raw LST per month, 12-month
+# window. Uses the chunked pixel loader (data/datasets.py) since the
+# flattened full-feature training array doesn't fit in RAM at once.
+name: lstm
+kind: torch_pixel
+feature_mode: full_feature
+params:
+  input_size: 22
+  hidden_size: 64
+  num_layers: 2
+train:
+  batch_size: 4096
+  epochs: 100
+  lr: 0.01
+  patience: 15
+  seed: 42
+  pixel_chunk_size: 8000

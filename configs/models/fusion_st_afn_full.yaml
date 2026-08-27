@@ -1,0 +1,32 @@
+# Full-feature variant of fusion_st_afn (same ST_AFN class, same
+# in_channels-parameterized architecture -- see src/gba_lst/models/fusion.py).
+# in_channels=22 = 21 of the 30 engineered feature channels (see
+# scripts/train.py's FUSION_FULL_FEATURE_CHANNELS for exactly which ones and
+# why) plus that timestep's own raw LST, appended last -- the same "+1 raw
+# LST channel" convention full_feature_pixel_chunks uses for LSTM/GRU
+# full-feature. output_h/output_w recomputed at train time from the actual
+# land-mask bounding box, same as fusion_st_afn.
+name: fusion_st_afn
+kind: torch_grid
+feature_mode: full_feature
+params:
+  in_channels: 22
+  cnn_hidden: 8
+  cnn_out: 16
+  window_h: 8
+  window_w: 8
+  window_num_heads: 4
+  window_num_layers: 2
+  temporal_d_model: 16
+  temporal_nhead: 2
+  temporal_num_layers: 2
+  dropout: 0.15
+  output_h: 292
+  output_w: 445
+train:
+  batch_size: 4
+  epochs: 300
+  lr: 0.001
+  patience: 30
+  seed: 42
+  amp: true

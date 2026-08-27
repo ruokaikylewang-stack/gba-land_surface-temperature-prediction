@@ -1,0 +1,24 @@
+# Full-feature variant of convlstm (same ConvLSTM class -- its Conv2d layers
+# are input_dim-agnostic, so no architecture change needed, unlike
+# fusion_st_afn which needs output_h/output_w fixed for its decoder
+# layers). input_dim=22 = the same FULL_FEATURE_CHANNELS
+# subset (see src/gba_lst/features/feature_dataset.py) used by
+# gru_full/lstm_full/fusion_st_afn_full, plus that timestep's own raw LST
+# appended last (full_feature_grid_arrays's "+1 raw LST channel" convention).
+# batch_size trimmed from convlstm.yaml's 8 to 2 -- full_feature grid samples
+# are ~22x the single-channel lst_only ones.
+name: convlstm
+kind: torch_grid
+feature_mode: full_feature
+params:
+  input_dim: 22
+  hidden_dim: 16
+  kernel_size: 3
+  num_layers: 2
+train:
+  batch_size: 2
+  epochs: 30
+  lr: 0.001
+  patience: 8
+  seed: 42
+  amp: true

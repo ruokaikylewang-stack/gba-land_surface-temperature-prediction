@@ -1,0 +1,15 @@
+# LST-only autoregressive LSTM: predicts next month's LST from the
+# preceding 12 months of raw LST at the same pixel.
+name: lstm
+kind: torch_pixel
+feature_mode: lst_only
+params:
+  input_size: 1
+  hidden_size: 64
+  num_layers: 2
+train:
+  batch_size: 4096
+  epochs: 100
+  lr: 0.003
+  patience: 15
+  seed: 42

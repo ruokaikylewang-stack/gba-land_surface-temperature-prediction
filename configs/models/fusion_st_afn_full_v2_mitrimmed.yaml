@@ -1,0 +1,41 @@
+# 2026-08-19: intersection of FULL_FEATURE_CHANNELS (22ch, v2's baseline)
+# and MI_PRUNED_FEATURE_CHANNELS (24ch) -- i.e. the 22-channel baseline with
+# its 3 weakest channels (per the mutual-info analysis) removed: aspect
+# sin/cos (7, 8) and LST year-over-year growth rate (28). See
+# FULL_FEATURE_CHANNELS_MI_TRIMMED in feature_dataset.py.
+#
+# Unlike v2_allfeat/v2_mipruned (draw from different base sets), this one
+# only ever removes from v2's already-best-performing 22-channel set -- the
+# cleanest test yet of whether the mutual-info analysis's "these 3 are weak"
+# call actually helps when applied in isolation, without also restoring or
+# swapping in anything else.
+#
+# mi_trimmed_channels: true (new ModelConfig field, config.py) selects that
+# 18-channel set. in_channels: 22 -> 19 (18 engineered + the appended
+# raw-LST channel) is the only architecture-level change forced by this.
+# Everything else copied from v2 unchanged.
+name: fusion_st_afn
+kind: torch_grid
+feature_mode: full_feature
+mi_trimmed_channels: true
+params:
+  in_channels: 19
+  cnn_hidden: 16
+  cnn_out: 32
+  window_h: 8
+  window_w: 8
+  window_num_heads: 4
+  window_num_layers: 2
+  temporal_d_model: 16
+  temporal_nhead: 2
+  temporal_num_layers: 2
+  dropout: 0.15
+  output_h: 292
+  output_w: 445
+train:
+  batch_size: 4
+  epochs: 300
+  lr: 0.001
+  patience: 50
+  seed: 42
+  amp: true
